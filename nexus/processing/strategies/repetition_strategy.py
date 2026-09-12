@@ -40,7 +40,15 @@ class RepetitionStrategy(
         RepetitionStrategyDataInput,
     ]
 ):
-    """Produces a signal made of N back-to-back copies of each input AnalogSignal."""
+    """Produces a signal made of N back-to-back copies of each input AnalogSignal.
+
+    Examples
+    --------
+    Repeat each signal three times:
+
+    >>> from nexus.processing.strategies.repetition_strategy import RepetitionStrategy
+    >>> strategy = RepetitionStrategy(repetitions=3)
+    """
 
     supported_data_object_types = [AnalogSignal]
 
@@ -149,6 +157,25 @@ class RepetitionStrategy(
         -------
         list[DataObject]
             Repeated analog signals, one per input.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> import quantities as pq
+        >>> from neo.core import AnalogSignal
+        >>> from nexus.processing.strategies.repetition_strategy import (
+        ...     RepetitionStrategy,
+        ...     RepetitionStrategyDataInput,
+        ... )
+        >>> signal = AnalogSignal(
+        ...     np.zeros(10),
+        ...     units=pq.mV,
+        ...     sampling_rate=1 * pq.Hz,
+        ... )
+        >>> strategy = RepetitionStrategy(repetitions=3)
+        >>> result = strategy.apply(RepetitionStrategyDataInput(inputs=[signal]))
+        >>> result[0].shape
+        (30, 1)
         """
         self.validate_data_objects(input_data.inputs)
 

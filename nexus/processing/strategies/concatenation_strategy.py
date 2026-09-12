@@ -40,7 +40,15 @@ class ConcatenationStrategy(
         ConcatenationStrategyDataInput,
     ]
 ):
-    """Concatenates all input AnalogSignals into a single signal ordered by t_start."""
+    """Concatenates all input AnalogSignals into a single signal ordered by t_start.
+
+    Examples
+    --------
+    >>> from nexus.processing.strategies.concatenation_strategy import (
+    ...     ConcatenationStrategy,
+    ... )
+    >>> strategy = ConcatenationStrategy()
+    """
 
     supported_data_object_types = [AnalogSignal]
 
@@ -114,6 +122,34 @@ class ConcatenationStrategy(
         -------
         list[DataObject]
             A single-element list containing the concatenated signal.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> import quantities as pq
+        >>> from neo.core import AnalogSignal
+        >>> from nexus.processing.strategies.concatenation_strategy import (
+        ...     ConcatenationStrategy,
+        ...     ConcatenationStrategyDataInput,
+        ... )
+        >>> signal_a = AnalogSignal(
+        ...     np.zeros(100),
+        ...     units=pq.mV,
+        ...     sampling_rate=1000 * pq.Hz,
+        ...     t_start=0.0 * pq.s,
+        ... )
+        >>> signal_b = AnalogSignal(
+        ...     np.ones(100),
+        ...     units=pq.mV,
+        ...     sampling_rate=1000 * pq.Hz,
+        ...     t_start=0.1 * pq.s,
+        ... )
+        >>> strategy = ConcatenationStrategy()
+        >>> result = strategy.apply(
+        ...     ConcatenationStrategyDataInput(inputs=[signal_a, signal_b])
+        ... )
+        >>> result[0].shape
+        (200, 1)
         """
         self.validate_data_objects(input_data.inputs)
 

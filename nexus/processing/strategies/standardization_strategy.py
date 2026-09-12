@@ -41,7 +41,15 @@ class StandardizationStrategy(
         StandardizationStrategyDataInput,
     ]
 ):
-    """Standardizes each AnalogSignal to zero mean and unit variance."""
+    """Standardizes each AnalogSignal to zero mean and unit variance.
+
+    Examples
+    --------
+    >>> from nexus.processing.strategies.standardization_strategy import (
+    ...     StandardizationStrategy,
+    ... )
+    >>> strategy = StandardizationStrategy()
+    """
 
     supported_data_object_types = [AnalogSignal]
 
@@ -129,6 +137,27 @@ class StandardizationStrategy(
         -------
         list[DataObject]
             Standardized analog signals.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> import quantities as pq
+        >>> from neo.core import AnalogSignal
+        >>> from nexus.processing.strategies.standardization_strategy import (
+        ...     StandardizationStrategy,
+        ...     StandardizationStrategyDataInput,
+        ... )
+        >>> signal = AnalogSignal(
+        ...     np.array([1.0, 2.0, 3.0, 4.0, 5.0]),
+        ...     units=pq.mV,
+        ...     sampling_rate=1000 * pq.Hz,
+        ... )
+        >>> strategy = StandardizationStrategy()
+        >>> result = strategy.apply(StandardizationStrategyDataInput(inputs=[signal]))
+        >>> np.isclose(np.mean(result[0].magnitude), 0.0)
+        True
+        >>> np.isclose(np.std(result[0].magnitude), 1.0)
+        True
         """
         self.validate_data_objects(input_data.inputs)
 

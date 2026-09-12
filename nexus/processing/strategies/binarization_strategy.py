@@ -42,7 +42,18 @@ class BinarizationStrategy(
         BinarizationStrategyDataInput,
     ]
 ):
-    """Maps each sample of an AnalogSignal to 1 if above threshold, 0 otherwise."""
+    """Maps each sample of an AnalogSignal to 1 if above threshold, 0 otherwise.
+
+    Examples
+    --------
+    Binarize a signal around a 0.5 mV threshold:
+
+    >>> import quantities as pq
+    >>> from nexus.processing.strategies.binarization_strategy import (
+    ...     BinarizationStrategy,
+    ... )
+    >>> strategy = BinarizationStrategy(threshold=0.5 * pq.mV)
+    """
 
     supported_data_object_types = [AnalogSignal]
 
@@ -148,6 +159,25 @@ class BinarizationStrategy(
         -------
         list[DataObject]
             Binarized analog signals.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> import quantities as pq
+        >>> from neo.core import AnalogSignal
+        >>> from nexus.processing.strategies.binarization_strategy import (
+        ...     BinarizationStrategy,
+        ...     BinarizationStrategyDataInput,
+        ... )
+        >>> signal = AnalogSignal(
+        ...     np.array([-1.0, 0.5, -0.5, 1.0]),
+        ...     units=pq.mV,
+        ...     sampling_rate=1000 * pq.Hz,
+        ... )
+        >>> strategy = BinarizationStrategy(threshold=0.0 * pq.mV)
+        >>> result = strategy.apply(BinarizationStrategyDataInput(inputs=[signal]))
+        >>> result[0].magnitude.flatten().tolist()
+        [0.0, 1.0, 0.0, 1.0]
         """
         self.validate_data_objects(input_data.inputs)
 

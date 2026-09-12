@@ -42,7 +42,18 @@ class NormalizationStrategy(
         NormalizationStrategyDataInput,
     ]
 ):
-    """Linearly rescales each AnalogSignal to a configurable [low, high] range."""
+    """Linearly rescales each AnalogSignal to a configurable [low, high] range.
+
+    Examples
+    --------
+    Rescale signal amplitudes to the [0, 1] mV range:
+
+    >>> import quantities as pq
+    >>> from nexus.processing.strategies.normalization_strategy import (
+    ...     NormalizationStrategy,
+    ... )
+    >>> strategy = NormalizationStrategy(low=0.0 * pq.mV, high=1.0 * pq.mV)
+    """
 
     supported_data_object_types = [AnalogSignal]
 
@@ -160,6 +171,27 @@ class NormalizationStrategy(
         -------
         list[DataObject]
             Normalized analog signals.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> import quantities as pq
+        >>> from neo.core import AnalogSignal
+        >>> from nexus.processing.strategies.normalization_strategy import (
+        ...     NormalizationStrategy,
+        ...     NormalizationStrategyDataInput,
+        ... )
+        >>> signal = AnalogSignal(
+        ...     np.array([0.0, 2.0, 4.0, 6.0, 8.0, 10.0]),
+        ...     units=pq.mV,
+        ...     sampling_rate=1000 * pq.Hz,
+        ... )
+        >>> strategy = NormalizationStrategy(low=0.0 * pq.mV, high=1.0 * pq.mV)
+        >>> result = strategy.apply(NormalizationStrategyDataInput(inputs=[signal]))
+        >>> float(result[0].magnitude.min())
+        0.0
+        >>> float(result[0].magnitude.max())
+        1.0
         """
         self.validate_data_objects(input_data.inputs)
 

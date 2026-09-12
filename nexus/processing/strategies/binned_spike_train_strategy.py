@@ -44,7 +44,18 @@ class BinnedSpikeTrainStrategy(
         BinnedSpikeTrainStrategyDataInput,
     ]
 ):
-    """Bins each SpikeTrain into a boolean AnalogSignal of fixed-width time bins."""
+    """Bins each SpikeTrain into a boolean AnalogSignal of fixed-width time bins.
+
+    Examples
+    --------
+    Bin a spike train into 100 ms windows:
+
+    >>> import quantities as pq
+    >>> from nexus.processing.strategies.binned_spike_train_strategy import (
+    ...     BinnedSpikeTrainStrategy,
+    ... )
+    >>> strategy = BinnedSpikeTrainStrategy(bin_size=100 * pq.ms)
+    """
 
     supported_data_object_types = [SpikeTrain]
 
@@ -174,6 +185,25 @@ class BinnedSpikeTrainStrategy(
         -------
         list[DataObject]
             Binned analog signals, one per input spike train.
+
+        Examples
+        --------
+        >>> import quantities as pq
+        >>> from neo.core import SpikeTrain
+        >>> from nexus.processing.strategies.binned_spike_train_strategy import (
+        ...     BinnedSpikeTrainStrategy,
+        ...     BinnedSpikeTrainStrategyDataInput,
+        ... )
+        >>> spike_train = SpikeTrain(
+        ...     [0.1, 0.3, 0.7] * pq.s,
+        ...     t_stop=1.0 * pq.s,
+        ... )
+        >>> strategy = BinnedSpikeTrainStrategy(bin_size=100 * pq.ms)
+        >>> result = strategy.apply(
+        ...     BinnedSpikeTrainStrategyDataInput(inputs=[spike_train])
+        ... )
+        >>> result[0].shape
+        (10, 1)
         """
         self.validate_data_objects(input_data.inputs)
         return [self._bin_spike_train(data) for data in input_data.inputs]

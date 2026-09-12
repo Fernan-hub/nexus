@@ -42,7 +42,17 @@ class BandpassFilterStrategy(
         BandpassFilterStrategyDataInput,
     ]
 ):
-    """Applies a zero-phase Butterworth bandpass filter to each input AnalogSignal."""
+    """Applies a zero-phase Butterworth bandpass filter to each input AnalogSignal.
+
+    Examples
+    --------
+    Retain frequencies between 300 Hz and 3 kHz using a 4th-order filter:
+
+    >>> from nexus.processing.strategies.bandpass_filter_strategy import (
+    ...     BandpassFilterStrategy,
+    ... )
+    >>> strategy = BandpassFilterStrategy(low=300, high=3000, order=4)
+    """
 
     supported_data_object_types = [AnalogSignal]
 
@@ -188,6 +198,27 @@ class BandpassFilterStrategy(
         -------
         list[DataObject]
             Bandpass-filtered analog signals.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> import quantities as pq
+        >>> from neo.core import AnalogSignal
+        >>> from nexus.processing.strategies.bandpass_filter_strategy import (
+        ...     BandpassFilterStrategy,
+        ...     BandpassFilterStrategyDataInput,
+        ... )
+        >>> signal = AnalogSignal(
+        ...     np.zeros(500),
+        ...     units=pq.mV,
+        ...     sampling_rate=10000 * pq.Hz,
+        ... )
+        >>> strategy = BandpassFilterStrategy(low=300, high=3000)
+        >>> result = strategy.apply(BandpassFilterStrategyDataInput(inputs=[signal]))
+        >>> len(result)
+        1
+        >>> result[0].shape
+        (500, 1)
         """
         self.validate_data_objects(input_data.inputs)
 

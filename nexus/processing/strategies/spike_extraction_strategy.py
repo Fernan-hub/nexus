@@ -43,7 +43,18 @@ class SpikeExtractionStrategy(
         SpikeExtractionStrategyDataInput,
     ]
 ):
-    """Extracts a SpikeTrain from each AnalogSignal via voltage threshold crossing."""
+    """Extracts a SpikeTrain from each AnalogSignal via voltage threshold crossing.
+
+    Examples
+    --------
+    Detect upward crossings above 0.5 mV:
+
+    >>> import quantities as pq
+    >>> from nexus.processing.strategies.spike_extraction_strategy import (
+    ...     SpikeExtractionStrategy,
+    ... )
+    >>> strategy = SpikeExtractionStrategy(threshold=0.5 * pq.mV)
+    """
 
     supported_data_object_types = [AnalogSignal]
 
@@ -157,6 +168,29 @@ class SpikeExtractionStrategy(
         -------
         list[DataObject]
             SpikeTrain objects, one per input signal.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> import quantities as pq
+        >>> from neo.core import AnalogSignal, SpikeTrain
+        >>> from nexus.processing.strategies.spike_extraction_strategy import (
+        ...     SpikeExtractionStrategy,
+        ...     SpikeExtractionStrategyDataInput,
+        ... )
+        >>> signal = AnalogSignal(
+        ...     np.array([0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0]),
+        ...     units=pq.mV,
+        ...     sampling_rate=1000 * pq.Hz,
+        ... )
+        >>> strategy = SpikeExtractionStrategy(threshold=0.5 * pq.mV)
+        >>> result = strategy.apply(
+        ...     SpikeExtractionStrategyDataInput(inputs=[signal])
+        ... )
+        >>> isinstance(result[0], SpikeTrain)
+        True
+        >>> len(result[0])
+        2
         """
         self.validate_data_objects(input_data.inputs)
 
