@@ -29,7 +29,7 @@ test = [
 ]
 docs = [
     "mkdocs-material (>=9.0,<10.0)",
-    "mkdocstrings[python] (>=0.25,<1.0)",
+    "mkdocstrings[python] (>=1.0,<2.0)",
     "mkdocs-gen-files (>=0.5,<1.0)",
     "mkdocs-literate-nav (>=0.6,<1.0)"
 ]
